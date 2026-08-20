@@ -75,6 +75,11 @@ const Search = () => {
           <TextLink href="/ai/create">Relayable AI</TextLink> to generate an
           interactive guide specific to your needs.
         </p>
+        <p className="mt-2 text-center">
+          Need several guides at once?{" "}
+          <TextLink href="/guide-package">Build a guide package</TextLink> and send
+          your client a single PDF.
+        </p>
       </div>
       {initiated && (
         <div data-testid="search-summary" className="my-8">

@@ -12,7 +12,7 @@ const HeroText = () => {
         you can focus on delivering exceptional results.
       </h2>
       <div className="flex gap-4">
-        <Link href="/guides/search">
+        <Link href="/guide-package">
           <button className="relative bg-amber-300 text-dark-blue py-2 px-4 rounded cursor-pointer outline-none hover:bg-amber-400 transition-colors duration-300">
             Get Started for Free
           </button>

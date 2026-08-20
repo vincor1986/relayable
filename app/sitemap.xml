@@ -21,6 +21,11 @@
   <priority>0.80</priority>
 </url>
 <url>
+  <loc>https://www.relayable.dev/guide-package</loc>
+  <lastmod>2026-08-20T00:00:00+00:00</lastmod>
+  <priority>0.80</priority>
+</url>
+<url>
   <loc>https://www.relayable.dev/benefits</loc>
   <lastmod>2025-08-22T16:28:29+00:00</lastmod>
   <priority>0.80</priority>

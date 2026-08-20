@@ -9,10 +9,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "jest",
     "test:e2e": "playwright test e2e/tests/live",
     "test:e2e:service": "playwright test e2e/tests/service"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.6.1",
     "bcryptjs": "^3.0.2",
     "dotenv": "^17.2.1",
     "is-url": "^1.2.4",

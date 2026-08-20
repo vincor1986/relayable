@@ -14,42 +14,28 @@ import logoSmall from "@/public/images/logo/logo-small.png";
 import shieldImg from "@/public/images/icons/trust.png";
 import copyImg from "@/public/images/icons/copy.png";
 
-import { URL_REGEX, VARIABLE_REGEX, CONDITIONAL_REGEX } from "@/util/regex";
 import ALL_VENDORS from "@/data/vendors";
 import hRDate from "@/util/hRDate";
 
 import useFavourites from "@/hooks/useFavourites";
-import isUrl from "is-url";
-import formatListString from "@/util/formatListString";
 
-const formatVariableObject = (guide) => {
-  console.log(guide.variables);
+/*
+ * Step resolution is shared with the guide package builder (/guide-package) so the
+ * steps shown here, the text copied to the clipboard and the generated PDF cannot
+ * drift apart.
+ */
+import {
+  initVariableState,
+  splitVariables,
+  isGuideComplete,
+  unfilledOptionalTokens,
+  resolveStepSegments,
+  segmentsToText,
+} from "@/util/resolveGuideSteps";
 
-  let variables = {};
-  for (const variable of guide.variables) {
-    if (variable.type == "enum" && variable.multipleValues) {
-      variables[variable.name] = [];
-    } else {
-      variables[variable.name] = "";
-    }
-  }
-
-  return variables;
-};
-
-const formatStepsClipboard = (steps) => {
-  let text = "";
-
-  const textSteps = steps.map((step) => step.text);
-
-  for (let i = 0; i < textSteps.length; i++) {
-    const step = textSteps[i];
-    text += `Step ${i + 1}: ${step}\n`;
-    text += "\n";
-  }
-
-  return text;
-};
+const formatStepsClipboard = (resolvedSteps) =>
+  resolvedSteps.map((text, index) => `Step ${index + 1}: ${text}\n`).join("\n") +
+  "\n";
 
 const formatSteps = (steps) => {
   return steps.map((s) => ({
@@ -59,31 +45,17 @@ const formatSteps = (steps) => {
 };
 
 const GuideView = ({ guide }) => {
-  const [variables, setVariables] = useState(formatVariableObject(guide));
-  const [steps, _] = useState(formatSteps(guide.steps));
+  const [variables, setVariables] = useState(() => initVariableState(guide));
+  const [steps] = useState(() => formatSteps(guide.steps));
 
-  const mandatoryVariables = useMemo(
-    () => guide.variables.filter((v) => v.required),
-    [guide.variables]
-  );
-
-  const optionalVariables = useMemo(
-    () => guide.variables.filter((v) => !v.required),
-    [guide.variables]
+  const { mandatory: mandatoryVariables, optional: optionalVariables } = useMemo(
+    () => splitVariables(guide),
+    [guide]
   );
 
   const optionalVarArray = useMemo(
-    () =>
-      optionalVariables
-        .map((v) =>
-          !variables[v.name] ||
-          variables[v.name] === "" ||
-          variables[v.name].length === 0
-            ? `<<var:${v.name}>>`
-            : null
-        )
-        .filter((v) => v !== null),
-    [variables, optionalVariables]
+    () => unfilledOptionalTokens(guide, variables),
+    [guide, variables]
   );
 
   const guideSteps = useMemo(
@@ -140,27 +112,16 @@ const GuideView = ({ guide }) => {
   );
 
   const copyValid = useMemo(
-    () =>
-      Object.values(mandatoryVariables).every(({ name }) => {
-        const v = variables[name];
-        return typeof v === "string" ? v.trim() !== "" : v.length > 0;
-      }),
-    [variables, mandatoryVariables]
+    () => isGuideComplete(guide, variables),
+    [guide, variables]
   );
 
   const handleCopyToClipboard = useCallback(() => {
-    const textSteps = formatStepsClipboard(guideSteps);
+    const resolvedSteps = guideSteps.map((step) =>
+      segmentsToText(resolveStepSegments(step.text, variables))
+    );
 
-    const copyText = textSteps
-      .replaceAll(VARIABLE_REGEX, (_, varName) => {
-        return formatListString(variables[varName]);
-      })
-      .replaceAll(URL_REGEX, (url) => {
-        if (!isUrl(url)) return `${url}`;
-        const formattedURL = url.startsWith("https") ? url : `https://${url}`;
-        return formattedURL;
-      });
-    navigator.clipboard.writeText(copyText);
+    navigator.clipboard.writeText(formatStepsClipboard(resolvedSteps));
   }, [guideSteps, variables]);
 
   const favText = useMemo(

@@ -14,6 +14,7 @@ import faqIcon from "@/public/images/icons/faq.png";
 import grantIcon from "@/public/images/icons/grant.png";
 import revokeIcon from "@/public/images/icons/revoke.png";
 import searchIcon from "@/public/images/icons/search.png";
+import toolkitIcon from "@/public/images/icons/toolkit.png";
 
 const navLinks = [
   {
@@ -114,6 +115,13 @@ const navLinks = [
         description:
           "Browse or search our interactive guides by platform, resource name or description",
         icon: searchIcon,
+      },
+      {
+        name: "Build a Guide Package",
+        href: "/guide-package",
+        description:
+          "Combine several guides into a single branded PDF to send straight to your client",
+        icon: toolkitIcon,
       },
     ],
   },

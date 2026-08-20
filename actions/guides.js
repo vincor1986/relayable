@@ -252,6 +252,56 @@ export const getGuidesByIds = async (idsArr) => {
   }
 };
 
+/*
+ * As getGuidesByIds, but with the full projection so `variables` and `steps` are
+ * included - needed by the guide package builder, which renders the steps itself.
+ * Results are re-ordered to match idsArr, as Mongo's $in does not preserve
+ * argument order.
+ */
+export const getFullGuidesByIds = async (idsArr) => {
+  if (!idsArr || idsArr.length === 0) {
+    return [false, "No guide IDs provided"];
+  }
+
+  const client = initClient();
+
+  try {
+    const ids = idsArr.map((id) => new ObjectId(id));
+
+    const db = client.db("guides");
+
+    const guidesApproved = await db
+      .collection("approved")
+      .find({ _id: { $in: ids } }, FULL_GUIDE_FILTER)
+      .toArray();
+
+    const guidesAI = await db
+      .collection("ai")
+      .find({ _id: { $in: ids } }, FULL_GUIDE_FILTER)
+      .toArray();
+
+    const guides = [...guidesApproved, ...guidesAI];
+
+    if (guides.length === 0) {
+      client.close();
+      return [false, "No guides found for the provided IDs"];
+    }
+
+    const formattedGuides = guides.map(formatGuide);
+
+    const orderedGuides = idsArr
+      .map((id) => formattedGuides.find((guide) => guide.id === id))
+      .filter(Boolean);
+
+    client.close();
+    return [orderedGuides, null];
+  } catch (error) {
+    console.error("Error fetching full guides by IDs:", error);
+    client.close();
+    return [false, "Failed to fetch guides"];
+  }
+};
+
 export const markGuideForReview = async ({ id, name, email, reason }) => {
   const client = initClient();
 

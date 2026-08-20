@@ -6,6 +6,7 @@ import isURL from "is-url";
 
 import formatListString from "@/util/formatListString";
 import { URL_REGEX, VARIABLE_REGEX, CONDITIONAL_REGEX } from "@/util/regex";
+import { withScheme } from "@/util/resolveGuideSteps";
 import StepCount from "../contribute/creator/Step-count";
 
 const GuideStep = ({ step, index, variables }) => {
@@ -38,7 +39,7 @@ const GuideStep = ({ step, index, variables }) => {
         .replaceAll(URL_REGEX, (url) => {
           if (!isURL(url)) return `${url}`;
 
-          const formattedURL = url.startsWith("https") ? url : `https://${url}`;
+          const formattedURL = withScheme(url);
           return `<a href="${formattedURL}" class="text-blue underline" target="_blank" rel="noopener noreferrer">${formattedURL}</a>`;
         })
         .replaceAll(CONDITIONAL_REGEX, "")
