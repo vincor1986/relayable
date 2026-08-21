@@ -27,8 +27,7 @@ const GuidePackageWizard = () => {
   const [guides, setGuides] = useState([]);
   const [loadingGuides, setLoadingGuides] = useState(false);
 
-  const { packageData, setPackage, clearPackage, hydrated } =
-    useMultiVendorPDF();
+  const { packageData, setPackage, clearPackage } = useMultiVendorPDF();
 
   const { meta, guideIds, values } = packageData;
 
@@ -53,8 +52,6 @@ const GuidePackageWizard = () => {
   const guideIdsKey = guideIds.join(",");
 
   useEffect(() => {
-    if (!hydrated) return;
-
     const ids = guideIdsKey ? guideIdsKey.split(",") : [];
 
     if (ids.length === 0) {
@@ -80,7 +77,7 @@ const GuidePackageWizard = () => {
     return () => {
       active = false;
     };
-  }, [hydrated, guideIdsKey]);
+  }, [guideIdsKey]);
 
   /*
    * Reconcile the draft against what the server actually returned: seed values for
@@ -110,13 +107,15 @@ const GuidePackageWizard = () => {
       }
 
       // Returning prev unchanged lets React bail out rather than loop
-      return changed ? { ...prev, guideIds: nextIds, values: nextValues } : prev;
+      return changed
+        ? { ...prev, guideIds: nextIds, values: nextValues }
+        : prev;
     });
   }, [guides, setPackage]);
 
   const selectedGuides = useMemo(
     () => guides.filter((guide) => guideIds.includes(guide.id)),
-    [guides, guideIds]
+    [guides, guideIds],
   );
 
   const toggleGuide = useCallback(
@@ -127,7 +126,7 @@ const GuidePackageWizard = () => {
         }
 
         // Drop the entered values too, so deselecting a guide does not leave the
-        // client's details sitting in localStorage
+        // client's details sitting in state
         const remainingValues = { ...prev.values };
         delete remainingValues[guide.id];
 
@@ -138,16 +137,19 @@ const GuidePackageWizard = () => {
         };
       });
     },
-    [setPackage]
+    [setPackage],
   );
 
   const updateMeta = useCallback(
     (event) => {
       const { name, value } = event.target;
 
-      setPackage((prev) => ({ ...prev, meta: { ...prev.meta, [name]: value } }));
+      setPackage((prev) => ({
+        ...prev,
+        meta: { ...prev.meta, [name]: value },
+      }));
     },
-    [setPackage]
+    [setPackage],
   );
 
   const updateValue = useCallback(
@@ -160,7 +162,7 @@ const GuidePackageWizard = () => {
         },
       }));
     },
-    [setPackage]
+    [setPackage],
   );
 
   const handleClear = useCallback(() => {
@@ -169,8 +171,6 @@ const GuidePackageWizard = () => {
     setStep(0);
     notifyRef.current("info", "Guide package cleared");
   }, [clearPackage]);
-
-  const loading = !hydrated || loadingGuides;
 
   /*
    * Steps past the first need the fetched guides, so hold the user on step 1
@@ -242,11 +242,14 @@ const GuidePackageWizard = () => {
       ) : null}
 
       <p className="mt-8 text-center text-xs text-grey">
-        Your package is saved in this browser only. The details you enter are never
-        sent to Relayable.
+        Your package is processed in this browser only. The details you enter
+        are never sent to Relayable.
       </p>
 
-      <LoadingModal isLoading={loading} message="Loading your package..." />
+      <LoadingModal
+        isLoading={loadingGuides}
+        message="Loading your package..."
+      />
     </div>
   );
 };

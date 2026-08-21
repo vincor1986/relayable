@@ -96,6 +96,19 @@ const SelectGuidesStep = ({
               </li>
             ))}
           </ul>
+          <SmallButton
+            className="mt-4 mx-auto"
+            type="info"
+            onClick={onNext}
+            disabled={selectedIds.length === 0 || searching}
+            data_testid="package-next-button"
+          >
+            {selectedIds.length === 0
+              ? "Select at least one guide"
+              : `Continue with ${selectedIds.length} ${
+                  selectedIds.length === 1 ? "guide" : "guides"
+                }`}
+          </SmallButton>
         </div>
       ) : null}
 
